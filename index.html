@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Complete Vij Family Tree</title>
+    <style>
+        :root {
+            --bg-color: #f7faf8;
+            --panel: #ffffff;
+            --ink: #172033;
+            --muted: #5b677a;
+            --line-color: #c5cfda;
+            --line-width: 2px;
+            --card-width: 230px;
+            --zoom: 1;
+            --g1-border: #6b21a8; --g1-bg: #f3e8ff;
+            --g2-border: #166534; --g2-bg: #dcfce7;
+            --g3-border: #1e40af; --g3-bg: #dbeafe;
+            --g4-border: #b45309; --g4-bg: #fef3c7;
+            --g5-border: #c2410c; --g5-bg: #ffedd5;
+            --g6-border: #047857; --g6-bg: #e6f4ea;
+            --shadow: 0 12px 30px rgba(24, 38, 56, 0.08);
+        }
+
+        * { box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            background:
+                linear-gradient(120deg, rgba(255,255,255,0.84), rgba(255,255,255,0.54)),
+                radial-gradient(circle at top left, rgba(34, 197, 94, 0.14), transparent 34rem),
+                radial-gradient(circle at top right, rgba(59, 130, 246, 0.12), transparent 28rem),
+                var(--bg-color);
+            margin: 0;
+            color: var(--ink);
+        }
+
+        button, input, select { font: inherit; }
+
+        .app-shell {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(247, 250, 248, 0.94);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid #d9e2ea;
+        }
+
+        .header {
+            display: grid;
+            grid-template-columns: minmax(240px, 1fr) auto;
+            gap: 18px;
+            align-items: center;
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 18px 24px 12px;
+        }
+
+        .title-block h1 {
+            margin: 0;
+            font-size: clamp(1.45rem, 2.8vw, 2.35rem);
+            line-height: 1.1;
+            color: #102033;
+            letter-spacing: 0;
+        }
+
+        .title-block p {
+            margin: 6px 0 0;
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, auto);
+            gap: 8px;
+            justify-content: end;
+        }
+
+        .stat {
+            min-width: 86px;
+            padding: 8px 10px;
+            background: var(--panel);
+            border: 1px solid #dbe3eb;
+            border-radius: 8px;
+            box-shadow: 0 4px 14px rgba(24, 38, 56, 0.05);
+        }
+
+        .stat strong {
+            display: block;
+            font-size: 1.08rem;
+            line-height: 1;
+        }
+
+        .stat span {
+            color: var(--muted);
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .toolbar {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 0 24px 16px;
+            display: grid;
+            grid-template-columns: minmax(260px, 1.2fr) auto auto;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .search-wrap {
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .search-wrap input,
+        .branch-select select {
+            width: 100%;
+            height: 42px;
+            border: 1px solid #cbd6e2;
+            border-radius: 8px;
+            background: #fff;
+            color: var(--ink);
+            padding: 0 12px;
+            outline: none;
+            box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+
+        .search-wrap input:focus,
+        .branch-select select:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+        }
+
+        .btn {
+            height: 42px;
+            border: 1px solid #cbd6e2;
+            background: #fff;
+            color: #1e293b;
+            border-radius: 8px;
+            padding: 0 12px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            box-shadow: 0 3px 10px rgba(24, 38, 56, 0.04);
+        }
+
+        .btn:hover { border-color: #94a3b8; background: #f8fafc; }
+        .btn.primary { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+        .btn.primary:hover { background: #1e40af; }
+
+        .zoom-tools {
+            display: grid;
+            grid-template-columns: auto 118px auto;
+            gap: 8px;
+            align-items: center;
+            background: #fff;
+            border: 1px solid #dbe3eb;
+            border-radius: 8px;
+            padding: 6px 8px;
+        }
+
+        .zoom-tools label {
+            color: var(--muted);
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .zoom-tools input { accent-color: #1d4ed8; }
+        .zoom-tools output { min-width: 42px; text-align: right; font-weight: 800; }
+
+        .legend {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 0 24px 18px;
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 10px;
+            border-radius: 8px;
+            border: 1px solid #dbe3eb;
+            background: white;
+            color: #334155;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .dot { width: 12px; height: 12px; border-radius: 50%; flex: 0 0 auto; }
+
+        .workspace {
+            display: grid;
+            grid-template-columns: 250px minmax(0, 1fr);
+            gap: 0;
+            min-height: 0;
+            flex: 1;
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 164px;
+            align-self: start;
+            height: calc(100vh - 164px);
+            overflow: auto;
+            border-right: 1px solid #d9e2ea;
+            padding: 18px 16px 24px;
+            background: rgba(255, 255, 255, 0.62);
+        }
+
+        .sidebar h2 {
+            margin: 0 0 10px;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0;
+            color: #475569;
+        }
+
+        .branch-list {
+            display: grid;
+            gap: 8px;
+        }
+
+        .branch-link {
+            width: 100%;
+            border: 1px solid #d7e0e9;
+            border-left: 5px solid #166534;
+            border-radius: 8px;
+            background: #fff;
+            padding: 10px 11px;
+            text-align: left;
+            cursor: pointer;
+            box-shadow: 0 3px 12px rgba(24, 38, 56, 0.05);
+        }
+
+        .branch-link strong {
+            display: block;
+            color: #102033;
+            font-size: 0.9rem;
+        }
+
+        .branch-link span {
+            display: block;
+            color: var(--muted);
+            font-size: 0.76rem;
+            margin-top: 2px;
+        }
+
+        .branch-link:hover,
+        .branch-link.active {
+            border-color: #94a3b8;
+            background: #f8fafc;
+        }
+
+        .canvas {
+            min-width: 0;
+            padding: 18px 22px 36px;
+        }
+
+        .hint-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 12px;
+            color: var(--muted);
+            font-size: 0.86rem;
+        }
+
+        .crumbs {
+            min-height: 20px;
+            font-weight: 700;
+            color: #334155;
+        }
+
+        .wrapper {
+            overflow: auto;
+            height: calc(100vh - 236px);
+            min-height: 520px;
+            padding: 34px 22px 70px;
+            border: 1px solid #d9e2ea;
+            background: rgba(255,255,255,0.74);
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+        }
+
+        .tree-viewport {
+            transform: scale(var(--zoom));
+            transform-origin: top center;
+            width: max-content;
+            min-width: 100%;
+            transition: transform 0.15s ease;
+        }
+
+        .tree, .tree ul, .tree li {
+            position: relative;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .tree ul {
+            display: flex;
+            justify-content: center;
+            padding-top: 25px;
+        }
+
+        .tree li {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0 8px;
+            position: relative;
+        }
+
+        .tree li::before, .tree li::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: 50%;
+            border-top: var(--line-width) solid var(--line-color);
+            width: 50%;
+            height: 25px;
+            z-index: 1;
+        }
+
+        .tree li::after {
+            right: auto;
+            left: 50%;
+            border-left: var(--line-width) solid var(--line-color);
+        }
+
+        .tree li:only-child::after, .tree li:only-child::before { display: none; }
+        .tree li:only-child { padding-top: 0; }
+        .tree li:first-child::before, .tree li:last-child::after { border: 0 none; }
+        .tree li:last-child::before { border-right: var(--line-width) solid var(--line-color); border-radius: 0 6px 0 0; }
+        .tree li:first-child::after { border-radius: 6px 0 0 0; }
+
+        .tree ul ul::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 50%;
+            border-left: var(--line-width) solid var(--line-color);
+            width: 0;
+            height: 25px;
+        }
+
+        .card {
+            width: var(--card-width);
+            min-height: 82px;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px -2px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03);
+            padding: 10px 14px;
+            text-align: center;
+            z-index: 5;
+            border-top: 5px solid #cbd5e1;
+            transition: transform 0.2s, box-shadow 0.2s, outline-color 0.2s;
+            position: relative;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.08);
+        }
+
+        .card:focus-within,
+        .card.focused {
+            outline: 3px solid rgba(37, 99, 235, 0.32);
+            outline-offset: 3px;
+        }
+
+        .gen-lbl {
+            font-size: 0.68rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 4px;
+        }
+
+        .name { font-weight: 700; font-size: 0.95rem; margin-bottom: 2px; }
+        .spouse { font-size: 0.82rem; color: #475569; margin-top: 4px; padding-top: 4px; border-top: 1px dashed #e2e8f0; font-style: italic; }
+
+        .node-actions {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .node-toggle,
+        .node-center {
+            border: 1px solid rgba(15, 23, 42, 0.14);
+            background: rgba(255,255,255,0.72);
+            color: #1f2937;
+            border-radius: 8px;
+            width: 30px;
+            height: 26px;
+            cursor: pointer;
+            font-weight: 900;
+            line-height: 1;
+        }
+
+        .node-toggle:hover,
+        .node-center:hover { background: #fff; border-color: rgba(15, 23, 42, 0.28); }
+
+        li.collapsed > ul { display: none; }
+        li.collapsed > .card .node-toggle::after { content: "+"; }
+        li:not(.collapsed) > .card .node-toggle::after { content: "−"; }
+        .node-center::after { content: "⌖"; }
+
+        .card.match {
+            box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.72), 0 12px 28px rgba(15, 23, 42, 0.12);
+        }
+
+        .card.dimmed {
+            opacity: 0.26;
+            filter: grayscale(0.55);
+        }
+
+        .no-results {
+            display: none;
+            color: #9f1239;
+            font-weight: 800;
+            font-size: 0.86rem;
+        }
+
+        .no-results.show { display: inline; }
+
+        .gen-1 { border-top-color: var(--g1-border); background-color: var(--g1-bg); } .gen-1 .name, .gen-1 .gen-lbl { color: var(--g1-border); }
+        .gen-2 { border-top-color: var(--g2-border); background-color: var(--g2-bg); } .gen-2 .name, .gen-2 .gen-lbl { color: var(--g2-border); }
+        .gen-3 { border-top-color: var(--g3-border); background-color: var(--g3-bg); } .gen-3 .name, .gen-3 .gen-lbl { color: var(--g3-border); }
+        .gen-4 { border-top-color: var(--g4-border); background-color: var(--g4-bg); } .gen-4 .name, .gen-4 .gen-lbl { color: var(--g4-border); }
+        .gen-5 { border-top-color: var(--g5-border); background-color: var(--g5-bg); } .gen-5 .name, .gen-5 .gen-lbl { color: var(--g5-border); }
+        .gen-6 { border-top-color: var(--g6-border); background-color: var(--g6-bg); } .gen-6 .name, .gen-6 .gen-lbl { color: var(--g6-border); }
+
+        @media (max-width: 980px) {
+            .header,
+            .toolbar {
+                grid-template-columns: 1fr;
+            }
+
+            .stats { justify-content: start; }
+            .workspace { grid-template-columns: 1fr; }
+
+            .sidebar {
+                position: static;
+                height: auto;
+                border-right: 0;
+                border-bottom: 1px solid #d9e2ea;
+                padding: 14px 18px;
+            }
+
+            .branch-list {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .wrapper {
+                height: calc(100vh - 320px);
+                min-height: 480px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .header,
+            .toolbar,
+            .legend {
+                padding-left: 14px;
+                padding-right: 14px;
+            }
+
+            .stats {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+
+            .toolbar,
+            .search-wrap {
+                gap: 8px;
+            }
+
+            .search-wrap {
+                grid-template-columns: 1fr;
+            }
+
+            .branch-list {
+                grid-template-columns: 1fr;
+            }
+
+            .canvas { padding: 14px; }
+            .wrapper { border-radius: 0; }
+        }
+
+        @media print {
+            .topbar, .sidebar, .hint-row { display: none; }
+            .workspace { display: block; }
+            .canvas, .wrapper { padding: 0; border: 0; height: auto; overflow: visible; box-shadow: none; }
+            .tree-viewport { transform: none; }
+            body { background: #fff; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <header class="topbar">
+            <div class="header">
+                <div class="title-block">
+                    <h1>The Complete Vij Family Tree Chart</h1>
+                    <p>Search names, jump between main branches, zoom, and collapse sections to move through the chart.</p>
+                </div>
+                <div class="stats" aria-label="Tree summary">
+                    <div class="stat"><strong id="personCount">0</strong><span>People</span></div>
+                    <div class="stat"><strong>6</strong><span>Generations</span></div>
+                    <div class="stat"><strong id="branchCount">4</strong><span>Main Branches</span></div>
+                </div>
+            </div>
+            <div class="toolbar" aria-label="Tree navigation controls">
+                <div class="search-wrap">
+                    <input id="searchInput" type="search" placeholder="Search any name or spouse..." autocomplete="off">
+                    <button class="btn primary" id="nextMatch" type="button">Next Match</button>
+                    <span class="no-results" id="noResults">No results</span>
+                </div>
+                <div class="branch-select">
+                    <select id="branchSelect" aria-label="Jump to branch">
+                        <option value="">Jump to main branch</option>
+                    </select>
+                </div>
+                <div class="zoom-tools">
+                    <label for="zoomRange">Zoom</label>
+                    <input id="zoomRange" type="range" min="55" max="125" value="90">
+                    <output id="zoomValue">90%</output>
+                </div>
+            </div>
+            <div class="legend" aria-label="Generation legend">
+                <button class="legend-item" type="button" data-gen-filter="1"><span class="dot" style="background:var(--g1-border)"></span>Gen 1 - Founders</button>
+                <button class="legend-item" type="button" data-gen-filter="2"><span class="dot" style="background:var(--g2-border)"></span>Gen 2 - Children</button>
+                <button class="legend-item" type="button" data-gen-filter="3"><span class="dot" style="background:var(--g3-border)"></span>Gen 3 - Grandchildren</button>
+                <button class="legend-item" type="button" data-gen-filter="4"><span class="dot" style="background:var(--g4-border)"></span>Gen 4 - Great-Grandchildren</button>
+                <button class="legend-item" type="button" data-gen-filter="5"><span class="dot" style="background:var(--g5-border)"></span>Gen 5</button>
+                <button class="legend-item" type="button" data-gen-filter="6"><span class="dot" style="background:var(--g6-border)"></span>Gen 6</button>
+                <button class="legend-item" type="button" id="clearFilters">Show All</button>
+            </div>
+        </header>
+
+        <main class="workspace">
+            <aside class="sidebar" aria-label="Main family branches">
+                <h2>Main Branches</h2>
+                <div class="branch-list" id="branchList"></div>
+            </aside>
+
+            <section class="canvas">
+                <div class="hint-row">
+                    <div class="crumbs" id="crumbs">Use search or branch buttons to focus the tree.</div>
+                    <button class="btn" id="expandAll" type="button">Expand All</button>
+                </div>
+                <div class="wrapper" id="treeWrapper" tabindex="0" aria-label="Scrollable Vij family tree">
+                    <div class="tree-viewport" id="treeViewport">
+                        <div class="tree">
+                            <ul>
+                                <li>
+                                    <div class="card gen-1">
+                                        <div class="gen-lbl">Gen 1 • Founders</div>
+                                        <div class="name">Har Charan Das Vij</div>
+                                        <div class="spouse">💍 Chand Kaur</div>
+                                    </div>
+                                    <ul>
+                                        <li>
+                                            <div class="card gen-2">
+                                                <div class="gen-lbl">Gen 2 • Daughter (D1)</div>
+                                                <div class="name">Bimla</div>
+                                                <div class="spouse">💍 Raghu Nath Prasad Kapai</div>
+                                            </div>
+                                            <ul>
+                                                <li>
+                                                    <div class="card gen-3">
+                                                        <div class="gen-lbl">Gen 3 (D1/D1)</div>
+                                                        <div class="name">Vijay</div>
+                                                        <div class="spouse">💍 Yash Pal Duggal</div>
+                                                    </div>
+                                                    <ul>
+                                                        <li>
+                                                            <div class="card gen-4"><div class="gen-lbl">Gen 4</div><div class="name">Sumita / Cuta (D1)</div><div class="spouse">💍 Tarun Handa</div></div>
+                                                            <ul><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Pallavi (D1)</div></div></li><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Sahil (S1)</div></div></li></ul>
+                                                        </li>
+                                                        <li><div class="card gen-4"><div class="gen-lbl">Gen 4</div><div class="name">Sameer Duggal (S1)</div><div class="spouse">💍 Charu (Gupta)</div></div><ul><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Khushi (D1)</div></div></li></ul></li>
+                                                        <li><div class="card gen-4"><div class="gen-lbl">Gen 4</div><div class="name">Monish Duggal (S2)</div><div class="spouse">💍 Shireen (Wadia)</div></div><ul><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Shiv (S1)</div></div></li></ul></li>
+                                                        <li><div class="card gen-4"><div class="gen-lbl">Gen 4</div><div class="name">Rajeev Duggal (S3)</div><div class="spouse">💍 Danial</div></div></li>
+                                                    </ul>
+                                                </li>
+                                                <li>
+                                                    <div class="card gen-3"><div class="gen-lbl">Gen 3 (D1/S1)</div><div class="name">Sudhir Kapai</div><div class="spouse">💍 Neeta (Chhabra)</div></div>
+                                                    <ul><li><div class="card gen-4"><div class="gen-lbl">Gen 4</div><div class="name">Anand Kapai (S1)</div><div class="spouse">💍 Mihika (Varma)</div></div><ul><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Izaan (S1)</div></div></li></ul></li></ul>
+                                                </li>
+                                            </ul>
+                                        </li>
+
+                                        <li>
+                                            <div class="card gen-2"><div class="gen-lbl">Gen 2 • Son (S1)</div><div class="name">Sardari Lal Vij</div><div class="spouse">💍 Kaushalya</div></div>
+                                            <ul>
+                                                <li>
+                                                    <div class="card gen-3"><div class="gen-lbl">Gen 3 (S1/D1)</div><div class="name">Urmil</div><div class="spouse">💍 Sat Das Bhalla</div></div>
+                                                    <ul>
+                                                        <li><div class="card gen-4"><div class="gen-lbl">Gen 4</div><div class="name">Vipla (D1)</div><div class="spouse">💍 Manmohan Sharma</div></div><ul><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Punita (D1)</div><div class="spouse">💍 Vikram Sethi</div></div></li><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Pankaj Mohan (S1)</div><div class="spouse">💍 Vanshika</div></div></li></ul></li>
+                                                        <li><div class="card gen-4"><div class="gen-lbl">Gen 4</div><div class="name">Kum Kum (D2)</div><div class="spouse">💍 Vinay Kumar</div></div><ul><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Arti (D1)</div></div></li><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Dipti (D2)</div><div class="spouse">💍 Shantanu Srivastava</div></div></li></ul></li>
+                                                        <li><div class="card gen-4"><div class="gen-lbl">Gen 4</div><div class="name">Anil (S1)</div></div></li>
+                                                        <li><div class="card gen-4"><div class="gen-lbl">Gen 4</div><div class="name">Ajay (S2)</div></div></li>
+                                                    </ul>
+                                                </li>
+                                                <li>
+                                                    <div class="card gen-3"><div class="gen-lbl">Gen 3 (S1/D2)</div><div class="name">Swaran Kanta</div><div class="spouse">💍 Sudershan Kumar Nayyar</div></div>
+                                                    <ul>
+                                                        <li><div class="card gen-4"><div class="gen-lbl">Gen 4</div><div class="name">Kavita (D1)</div><div class="spouse">💍 Anil Manchanda</div></div><ul><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Kshitij (S1)</div><div class="spouse">💍 Priya (Malani)</div></div><ul><li><div class="card gen-6"><div class="gen-lbl">Gen 6</div><div class="name">Aliya (D1)</div></div></li><li><div class="card gen-6"><div class="gen-lbl">Gen 6</div><div class="name">Adhyan (S1)</div></div></li></ul></li><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Ramneek (S2)</div><div class="spouse">💍 Reshma (Patel)</div></div><ul><li><div class="card gen-6"><div class="gen-lbl">Gen 6</div><div class="name">Tara (D1)</div></div></li></ul></li></ul></li>
+                                                        <li><div class="card gen-4"><div class="gen-lbl">Gen 4</div><div class="name">Rajeev (S1)</div><div class="spouse">💍 Kanika (Kapoor)</div></div><ul><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Abhineet (S1)</div><div class="spouse">💍 Aayushi (Dixit)</div></div><ul><li><div class="card gen-6"><div class="gen-lbl">Gen 6</div><div class="name">Arnisha (D1)</div></div></li></ul></li><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Abharika (D1)</div></div></li></ul></li>
+                                                    </ul>
+                                                </li>
+                                                <li><div class="card gen-3"><div class="gen-lbl">Gen 3 (S1/D3)</div><div class="name">Veena</div><div class="spouse">💍 Sat Pal Kamra</div></div><ul><li><div class="card gen-4"><div class="gen-lbl">Gen 4</div><div class="name">Meenakshi (D1)</div><div class="spouse">💍 Hemant Kapoor</div></div></li><li><div class="card gen-4"><div class="gen-lbl">Gen 4</div><div class="name">Punita (D2)</div><div class="spouse">💍 Manish Gujral</div></div></li><li><div class="card gen-4"><div class="gen-lbl">Gen 4</div><div class="name">Praveen Kamra (S1)</div><div class="spouse">💍 Deepa</div></div></li></ul></li>
+                                                <li><div class="card gen-3"><div class="gen-lbl">Gen 3 (S1/S1)</div><div class="name">Jagat Prakash Vij</div><div class="spouse">💍 Sudershan</div></div><ul><li><div class="card gen-4"><div class="gen-lbl">Gen 4</div><div class="name">Geeta (D1)</div><div class="spouse">💍 Raj Kumar Arora</div></div><ul><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Ridhima (D1)</div><div class="spouse">💍 Rahul Julka</div></div><ul><li><div class="card gen-6"><div class="gen-lbl">Gen 6</div><div class="name">Gaurangi (D1)</div></div></li><li><div class="card gen-6"><div class="gen-lbl">Gen 6</div><div class="name">Gauransh (S1)</div></div></li></ul></li><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Mridul (S1)</div></div></li></ul></li><li><div class="card gen-4"><div class="gen-lbl">Gen 4</div><div class="name">Meena (D2)</div></div></li><li><div class="card gen-4"><div class="gen-lbl">Gen 4</div><div class="name">Sanjay Vij (S1)</div><div class="spouse">💍 Taranjit (Bakshi)</div></div><ul><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Vansh (S1)</div></div></li></ul></li><li><div class="card gen-4"><div class="gen-lbl">Gen 4</div><div class="name">Raju (S2)</div></div></li></ul></li>
+                                                <li><div class="card gen-3"><div class="gen-lbl">Gen 3 (S1/S2)</div><div class="name">Kewal Vij</div><div class="spouse">💍 Anuradha</div></div><ul><li><div class="card gen-4"><div class="gen-lbl">Gen 4</div><div class="name">Parul (D1)</div></div><ul><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Rajan (S1)</div></div></li><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Devan (S2)</div></div></li></ul></li><li><div class="card gen-4"><div class="gen-lbl">Gen 4</div><div class="name">Ritu (D2)</div><div class="spouse">💍 Manoj Dayal</div></div></li></ul></li>
+                                            </ul>
+                                        </li>
+
+                                        <li>
+                                            <div class="card gen-2"><div class="gen-lbl">Gen 2 • Son (S2)</div><div class="name">Har Krishan Lal Vij</div><div class="spouse">💍 Leela</div></div>
+                                            <ul>
+                                                <li><div class="card gen-3"><div class="gen-lbl">Gen 3 (S2/D1)</div><div class="name">Subhashini</div><div class="spouse">💍 Narender Kumar Anand</div></div><ul><li><div class="card gen-4"><div class="gen-lbl">Gen 4</div><div class="name">Neera (D1)</div><div class="spouse">💍 Deepak Chopra</div></div><ul><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Deepti (D1)</div><div class="spouse">💍 Varun Dev</div></div><ul><li><div class="card gen-6"><div class="gen-lbl">Gen 6</div><div class="name">Jiyaan (S1)</div></div></li></ul></li><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Savinay (S1)</div></div></li></ul></li><li><div class="card gen-4"><div class="gen-lbl">Gen 4</div><div class="name">Rashmi (D2)</div><div class="spouse">💍 Harjinder Singh</div></div><ul><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Meghna (D1)</div></div></li><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Ishaan (S1)</div></div></li></ul></li></ul></li>
+                                                <li><div class="card gen-3"><div class="gen-lbl">Gen 3 (S2/D2)</div><div class="name">Saroj</div><div class="spouse">💍 Swatantra Veer Singh</div></div><ul><li><div class="card gen-4"><div class="gen-lbl">Gen 4</div><div class="name">Upma (D1)</div><div class="spouse">💍 Dhananjay Singh</div></div><ul><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Siddharth (S1)</div></div></li></ul></li><li><div class="card gen-4"><div class="gen-lbl">Gen 4</div><div class="name">Roopak Singh (S1)</div><div class="spouse">💍 Snigdha (Thakur)</div></div><ul><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Tanya (D1)</div><div class="spouse">💍 Mihir Desai</div></div></li><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Ishaan (S1)</div></div></li></ul></li></ul></li>
+                                                <li><div class="card gen-3"><div class="gen-lbl">Gen 3 (S2/D3)</div><div class="name">Sulakshini</div><div class="spouse">💍 Krishan Kumar Gogia</div></div><ul><li><div class="card gen-4"><div class="gen-lbl">Gen 4</div><div class="name">Monica (D1)</div><div class="spouse">💍 Vijay Sahni</div></div><ul><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Aryan (S1)</div></div></li></ul></li><li><div class="card gen-4"><div class="gen-lbl">Gen 4</div><div class="name">Prateek Gogia (S1)</div><div class="spouse">💍 Ruchi (Gulati)</div></div><ul><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Aarush (S1)</div></div></li><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Ayaansh (S2)</div></div></li></ul></li></ul></li>
+                                                <li><div class="card gen-3"><div class="gen-lbl">Gen 3 (S2/D4)</div><div class="name">Kiran</div><div class="spouse">💍 Jagdish Sodhi</div></div><ul><li><div class="card gen-4"><div class="gen-lbl">Gen 4</div><div class="name">Sonia (D1)</div><div class="spouse">💍 Saurabh Nayyar</div></div><ul><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Devyansh (S1)</div></div></li></ul></li><li><div class="card gen-4"><div class="gen-lbl">Gen 4</div><div class="name">Aman Sodhi (S1)</div></div></li></ul></li>
+                                                <li><div class="card gen-3"><div class="gen-lbl">Gen 3 (S2/D5)</div><div class="name">Vinita</div><div class="spouse">💍 Surender Kumar Gogia</div></div><ul><li><div class="card gen-4"><div class="gen-lbl">Gen 4</div><div class="name">Madhur Gogia (S1)</div><div class="spouse">💍 Shilpa (Malik)</div></div><ul><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Adyasha (D1)</div></div></li><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Arna (D2)</div></div></li></ul></li><li><div class="card gen-4"><div class="gen-lbl">Gen 4</div><div class="name">Anisha (D1)</div><div class="spouse">💍 Rishi Tandon</div></div><ul><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Aashvi (D1)</div></div></li><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Rishaan (S1)</div></div></li><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Rishiv (S2)</div></div></li></ul></li></ul></li>
+                                                <li><div class="card gen-3"><div class="gen-lbl">Gen 3 (S2/S1)</div><div class="name">Bharat Bhushan Vij</div><div class="spouse">💍 Prema (Chhabra)</div></div><ul><li><div class="card gen-4"><div class="gen-lbl">Gen 4</div><div class="name">Aanchal (D1)</div><div class="spouse">💍 Prateek Narula</div></div><ul><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Samaira (D1)</div></div></li><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Samar (S1)</div></div></li></ul></li><li><div class="card gen-4"><div class="gen-lbl">Gen 4</div><div class="name">Rahul Vij (S1)</div></div></li></ul></li>
+                                                <li><div class="card gen-3"><div class="gen-lbl">Gen 3 (S2/S2)</div><div class="name">Anil Vij</div><div class="spouse">💍 Meera (Chhabra)</div></div><ul><li><div class="card gen-4"><div class="gen-lbl">Gen 4</div><div class="name">Ankit Vij (S1)</div><div class="spouse">💍 Sheetal (Arora)</div></div><ul><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Shanaya (D1)</div></div></li><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Shivay (S1)</div></div></li></ul></li></ul></li>
+                                                <li><div class="card gen-3"><div class="gen-lbl">Gen 3 (S2/S3)</div><div class="name">Akshay Vij</div><div class="spouse">💍 Praveen (Kundra)</div></div><ul><li><div class="card gen-4"><div class="gen-lbl">Gen 4</div><div class="name">Shaanu (D1)</div><div class="spouse">💍 Premik Jolly</div></div><ul><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Shruti (D1)</div></div></li><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Arin (S1)</div></div></li></ul></li><li><div class="card gen-4"><div class="gen-lbl">Gen 4</div><div class="name">Sunny Vij (S1)</div><div class="spouse">💍 Aditi (Malhotra)</div></div></li></ul></li>
+                                            </ul>
+                                        </li>
+
+                                        <li>
+                                            <div class="card gen-2"><div class="gen-lbl">Gen 2 • Son (S3)</div><div class="name">Inderjeet Vij</div><div class="spouse">💍 Suman</div></div>
+                                            <ul>
+                                                <li><div class="card gen-3"><div class="gen-lbl">Gen 3 (S3/D1)</div><div class="name">Neelam</div><div class="spouse">💍 Vinod Puri</div></div><ul><li><div class="card gen-4"><div class="gen-lbl">Gen 4</div><div class="name">Noopur (D1)</div></div><ul><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Yuvraj Raghav (S1)</div></div></li></ul></li><li><div class="card gen-4"><div class="gen-lbl">Gen 4</div><div class="name">Pooja (D2)</div><div class="spouse">💍 Amit Khaitrian</div></div><ul><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Jia (D1)</div></div></li></ul></li></ul></li>
+                                                <li><div class="card gen-3"><div class="gen-lbl">Gen 3 (S3/D2)</div><div class="name">Shashi</div><div class="spouse">💍 Rakesh Puri</div></div><ul><li><div class="card gen-4"><div class="gen-lbl">Gen 4</div><div class="name">Deepika (D1)</div><div class="spouse">💍 Sarin Myneni</div></div><ul><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Vaanya (D1)</div></div></li></ul></li><li><div class="card gen-4"><div class="gen-lbl">Gen 4</div><div class="name">Ashwin Puri (S1)</div><div class="spouse">💍 Smita (Reddy)</div></div><ul><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Shraddha (D1)</div></div></li></ul></li></ul></li>
+                                                <li><div class="card gen-3"><div class="gen-lbl">Gen 3 (S3/D3)</div><div class="name">Ruchi / Bulbul</div><div class="spouse">💍 Sanjeev Kapoor</div></div><ul><li><div class="card gen-4"><div class="gen-lbl">Gen 4</div><div class="name">Meghna (D1)</div><div class="spouse">💍 Kapil Kamra</div></div><ul><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Mysha (D1)</div></div></li></ul></li><li><div class="card gen-4"><div class="gen-lbl">Gen 4</div><div class="name">Aryan Kapoor (S1)</div></div></li></ul></li>
+                                                <li><div class="card gen-3"><div class="gen-lbl">Gen 3 (S3/S1)</div><div class="name">Ajay Vij</div><div class="spouse">💍 Rashmi (Marwah)</div></div><ul><li><div class="card gen-4"><div class="gen-lbl">Gen 4</div><div class="name">Anmol Vij (S1)</div><div class="spouse">💍 Priyanka (Arora)</div></div><ul><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Samaira (D1)</div></div></li><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Pihu (D2)</div></div></li></ul></li><li><div class="card gen-4"><div class="gen-lbl">Gen 4</div><div class="name">Gaurav Vij (S2)</div><div class="spouse">💍 Dolly (Rana)</div></div><ul><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Nandini (D1)</div></div></li><li><div class="card gen-5"><div class="gen-lbl">Gen 5</div><div class="name">Aaditya (S1)</div></div></li></ul></li></ul></li>
+                                            </ul>
+                                        </li>
+                                    </ul>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const wrapper = document.querySelector("#treeWrapper");
+        const viewport = document.querySelector("#treeViewport");
+        const cards = [...document.querySelectorAll(".card")];
+        const searchInput = document.querySelector("#searchInput");
+        const nextMatch = document.querySelector("#nextMatch");
+        const noResults = document.querySelector("#noResults");
+        const zoomRange = document.querySelector("#zoomRange");
+        const zoomValue = document.querySelector("#zoomValue");
+        const branchList = document.querySelector("#branchList");
+        const branchSelect = document.querySelector("#branchSelect");
+        const crumbs = document.querySelector("#crumbs");
+        let matches = [];
+        let matchIndex = -1;
+
+        function getName(card) {
+            return card.querySelector(".name")?.textContent.trim() || "Unknown";
+        }
+
+        function getGeneration(card) {
+            const className = [...card.classList].find((item) => item.startsWith("gen-"));
+            return className ? className.replace("gen-", "") : "";
+        }
+
+        function countDescendants(li) {
+            return li.querySelectorAll(":scope > ul .card").length;
+        }
+
+        function expandAncestors(card) {
+            let li = card.closest("li");
+            while (li) {
+                li.classList.remove("collapsed");
+                li = li.parentElement?.closest("li");
+            }
+        }
+
+        function centerCard(card) {
+            expandAncestors(card);
+            cards.forEach((item) => item.classList.remove("focused"));
+            card.classList.add("focused");
+
+            const wrapperRect = wrapper.getBoundingClientRect();
+            const cardRect = card.getBoundingClientRect();
+            const nextLeft = wrapper.scrollLeft + cardRect.left - wrapperRect.left - wrapper.clientWidth / 2 + cardRect.width / 2;
+            const nextTop = wrapper.scrollTop + cardRect.top - wrapperRect.top - wrapper.clientHeight / 2 + cardRect.height / 2;
+            wrapper.scrollTo({ left: Math.max(0, nextLeft), top: Math.max(0, nextTop), behavior: "smooth" });
+            crumbs.textContent = buildCrumbs(card);
+        }
+
+        function buildCrumbs(card) {
+            const path = [];
+            let li = card.closest("li");
+            while (li) {
+                const parentCard = li.querySelector(":scope > .card");
+                if (parentCard) path.unshift(getName(parentCard).replace(/\s+\((D|S)\d+\)/, ""));
+                li = li.parentElement?.closest("li");
+            }
+            return path.join(" › ");
+        }
+
+        function addNodeControls() {
+            cards.forEach((card) => {
+                const li = card.closest("li");
+                const actions = document.createElement("div");
+                actions.className = "node-actions";
+
+                if (li.querySelector(":scope > ul")) {
+                    const toggle = document.createElement("button");
+                    toggle.className = "node-toggle";
+                    toggle.type = "button";
+                    toggle.title = "Collapse or expand this branch";
+                    toggle.setAttribute("aria-label", "Collapse or expand this branch");
+                    toggle.addEventListener("click", (event) => {
+                        event.stopPropagation();
+                        li.classList.toggle("collapsed");
+                    });
+                    actions.append(toggle);
+                }
+
+                const center = document.createElement("button");
+                center.className = "node-center";
+                center.type = "button";
+                center.title = "Center this person";
+                center.setAttribute("aria-label", "Center this person");
+                center.addEventListener("click", (event) => {
+                    event.stopPropagation();
+                    centerCard(card);
+                });
+                actions.append(center);
+
+                card.append(actions);
+                card.addEventListener("click", () => centerCard(card));
+            });
+        }
+
+        function buildBranchNavigation() {
+            const gen2Cards = cards.filter((card) => card.classList.contains("gen-2"));
+            document.querySelector("#branchCount").textContent = gen2Cards.length;
+            gen2Cards.forEach((card, index) => {
+                const name = getName(card);
+                const descendants = countDescendants(card.closest("li"));
+                const button = document.createElement("button");
+                button.className = "branch-link";
+                button.type = "button";
+                button.innerHTML = `<strong>${name}</strong><span>${descendants} descendants</span>`;
+                button.addEventListener("click", () => {
+                    document.querySelectorAll(".branch-link").forEach((item) => item.classList.remove("active"));
+                    button.classList.add("active");
+                    branchSelect.value = String(index);
+                    centerCard(card);
+                });
+                branchList.append(button);
+
+                const option = document.createElement("option");
+                option.value = String(index);
+                option.textContent = name;
+                branchSelect.append(option);
+            });
+
+            branchSelect.addEventListener("change", () => {
+                const value = Number(branchSelect.value);
+                if (!Number.isNaN(value) && gen2Cards[value]) centerCard(gen2Cards[value]);
+            });
+        }
+
+        function updateSearch() {
+            const query = searchInput.value.trim().toLowerCase();
+            cards.forEach((card) => card.classList.remove("match", "dimmed"));
+            matches = [];
+            matchIndex = -1;
+
+            if (!query) {
+                noResults.classList.remove("show");
+                crumbs.textContent = "Use search or branch buttons to focus the tree.";
+                return;
+            }
+
+            matches = cards.filter((card) => card.textContent.toLowerCase().includes(query));
+            cards.forEach((card) => {
+                if (matches.includes(card)) {
+                    card.classList.add("match");
+                    expandAncestors(card);
+                } else {
+                    card.classList.add("dimmed");
+                }
+            });
+
+            noResults.classList.toggle("show", matches.length === 0);
+            if (matches.length) {
+                matchIndex = 0;
+                centerCard(matches[0]);
+                crumbs.textContent = `${matches.length} match${matches.length === 1 ? "" : "es"} for "${searchInput.value}"`;
+            }
+        }
+
+        function goToNextMatch() {
+            if (!matches.length) {
+                updateSearch();
+                return;
+            }
+            matchIndex = (matchIndex + 1) % matches.length;
+            centerCard(matches[matchIndex]);
+            crumbs.textContent = `Match ${matchIndex + 1} of ${matches.length}: ${getName(matches[matchIndex])}`;
+        }
+
+        function filterGeneration(gen) {
+            cards.forEach((card) => {
+                card.classList.toggle("dimmed", getGeneration(card) !== gen);
+            });
+            const first = cards.find((card) => getGeneration(card) === gen);
+            if (first) centerCard(first);
+            crumbs.textContent = `Showing Generation ${gen}`;
+        }
+
+        function clearFilters() {
+            searchInput.value = "";
+            matches = [];
+            matchIndex = -1;
+            cards.forEach((card) => card.classList.remove("match", "dimmed", "focused"));
+            noResults.classList.remove("show");
+            crumbs.textContent = "Use search or branch buttons to focus the tree.";
+        }
+
+        function setZoom(value) {
+            const zoom = Number(value);
+            document.documentElement.style.setProperty("--zoom", zoom / 100);
+            zoomValue.textContent = `${zoom}%`;
+        }
+
+        addNodeControls();
+        buildBranchNavigation();
+        document.querySelector("#personCount").textContent = cards.length;
+        setZoom(zoomRange.value);
+        requestAnimationFrame(() => centerCard(cards[0]));
+
+        searchInput.addEventListener("input", updateSearch);
+        searchInput.addEventListener("keydown", (event) => {
+            if (event.key === "Enter") goToNextMatch();
+        });
+        nextMatch.addEventListener("click", goToNextMatch);
+        zoomRange.addEventListener("input", (event) => setZoom(event.target.value));
+        document.querySelector("#expandAll").addEventListener("click", () => {
+            document.querySelectorAll("li.collapsed").forEach((li) => li.classList.remove("collapsed"));
+            crumbs.textContent = "All branches expanded.";
+        });
+        document.querySelector("#clearFilters").addEventListener("click", clearFilters);
+        document.querySelectorAll("[data-gen-filter]").forEach((button) => {
+            button.addEventListener("click", () => filterGeneration(button.dataset.genFilter));
+        });
+    </script>
+</body>
+</html>
